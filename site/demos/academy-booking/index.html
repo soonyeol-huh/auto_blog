@@ -53,6 +53,11 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 .scroll{overflow-x:auto}
 .booking{max-width:520px;margin:auto}
 .hide{display:none}
+.remind{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;align-items:start}
+@media(max-width:720px){.remind{grid-template-columns:1fr}}
+.rule{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}.rule span{background:var(--pri2);color:var(--pri);font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
+.paybtn{display:block;text-align:center;background:#f2f3f5;border-radius:6px;padding:8px;margin-top:10px;font-weight:700;font-size:13px}
+.pill.wait{background:#eef0f3;color:var(--sub)}.pill.sent{background:#fff3df;color:var(--warn)}
 footer{max-width:960px;margin:24px auto;padding:0 16px 32px;font-size:12px;color:var(--sub);text-align:center}
 </style>
 </head>
@@ -123,6 +128,15 @@ footer{max-width:960px;margin:24px auto;padding:0 16px 32px;font-size:12px;color
     <div class="kpi"><span class="muted">확정 예약</span><b id="kOk">0</b></div>
     <div class="kpi"><span class="muted">결제 진행 중</span><b id="kHold">0</b></div>
     <div class="kpi"><span class="muted">결제 합계</span><b id="kSum">0원</b></div>
+  </div>
+  <div class="card">
+    <h3>수강료 결제 알림</h3>
+    <p class="muted">결제일이 다가오면 카카오톡 알림톡이 자동으로 가요. 이미 결제한 분께는 가지 않아요.</p>
+    <div class="rule"><span>결제일 3일 전 1회</span><span>결제일 당일 1회</span><span>결제하면 알림 중단</span></div>
+    <div class="remind">
+      <div class="scroll"><table><thead><tr><th>수강생</th><th>수업</th><th>결제일</th><th>상태</th></tr></thead><tbody id="dueRows"></tbody></table></div>
+      <div class="kakao" style="margin:0"><div class="bubble"><div class="hd">알림톡 미리보기</div><div id="dueTalk"></div><div class="paybtn">결제하기</div></div></div>
+    </div>
   </div>
   <div class="card">
     <h3>예약 목록</h3>
@@ -248,7 +262,7 @@ $('again').onclick = () => { sel = {}; $('nm').value = ''; $('ph').value = ''; r
 
 // 원장님 화면
 function renderAdmin() {
-  sweep();
+  sweep(); renderDue();
   const live = db.bookings.filter(b => b.status !== 'expired').sort((a, b) => b.created - a.created);
   $('kOk').textContent = live.filter(b => b.status === 'ok').length;
   $('kHold').textContent = live.filter(b => b.status === 'hold').length;
@@ -257,6 +271,21 @@ function renderAdmin() {
   $('rows').innerHTML = live.map(b => `<tr><td>${b.no}</td><td>${b.name || '(입력 전)'}<br><span class="muted">${b.phone}</span></td><td>${cls(b.classId)?.name || ''}<br><span class="muted">${dlabel(b.day)} ${b.time}</span></td><td>${won(b.price)}</td><td>${st[b.status]}</td><td>${b.status === 'ok' ? `<button class="small" data-refund="${b.no}">취소·환불</button>` : ''}</td></tr>`).join('');
   $('emptyRows').classList.toggle('hide', live.length > 0);
   $('classRows').innerHTML = db.classes.map(c => `<tr><td>${c.name}</td><td>${c.type}</td><td><input type="number" step="1000" min="0" value="${c.price}" data-price="${c.id}"></td><td><input type="number" min="1" max="20" value="${c.cap}" data-cap="${c.id}"></td></tr>`).join('');
+}
+function renderDue() {
+  const t0 = new Date(); t0.setHours(0, 0, 0, 0);
+  const at = n => { const d = new Date(t0); d.setDate(t0.getDate() + n); return d; };
+  const md = d => `${d.getMonth() + 1}/${d.getDate()}`;
+  const m = cls('month');
+  const list = [
+    { name: '이서연', off: 0, st: 'paid' }, { name: '박지호', off: 0, st: 'today' },
+    { name: '최하은', off: 3, st: 'sent' }, { name: '정민준', off: 3, st: 'paid' },
+    { name: '강유나', off: 9, st: 'wait' }, { name: '윤도윤', off: 14, st: 'wait' }
+  ];
+  const pill = { paid: '<span class="pill ok">결제 완료 · 알림 안 감</span>', today: '<span class="pill sent">오늘 알림 발송</span>', sent: '<span class="pill sent">3일 전 알림 발송</span>', wait: '<span class="pill wait">대기</span>' };
+  $('dueRows').innerHTML = list.map(r => `<tr><td>${r.name}</td><td>${m.name}</td><td>${md(at(r.off))}</td><td>${pill[r.st]}</td></tr>`).join('');
+  const d = at(3);
+  $('dueTalk').innerHTML = `[봄빛 아트클래스] 최하은 학부모님, 안녕하세요.<br><br>${d.getMonth() + 1}월 수강료 결제일(${md(d)})이 3일 남았어요.<br><br>▶ 수업: ${m.name}<br>▶ 금액: ${won(m.price)}<br><br>아래 버튼을 누르면 바로 결제할 수 있어요.`;
 }
 $('rows').onclick = e => { const b = e.target.closest('[data-refund]'); if (!b) return; const r = db.bookings.find(x => x.no === b.dataset.refund); r.status = 'cancel'; save(); renderAdmin(); toast(`${r.no} 예약을 취소하고 환불 처리했어요.`); };
 $('classRows').onchange = e => {
