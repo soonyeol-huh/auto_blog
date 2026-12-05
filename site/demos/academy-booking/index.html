@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>학원 예약·결제 데모 | VOXEN</title>
+<style>
+:root{--ink:#1d2433;--sub:#667085;--line:#e4e7ec;--bg:#f6f7f9;--pri:#3b5bdb;--pri2:#edf1ff;--ok:#12805c;--bad:#c0362c;--warn:#b25e09;--r:14px}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+button{font:inherit;cursor:pointer}input,select{font:inherit}
+.bar{background:#111827;color:#fff;font-size:13px;text-align:center;padding:8px 12px}
+.bar b{color:#fcd34d}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.hwrap{max-width:960px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;gap:12px}
+.logo{font-weight:800;font-size:18px}.logo small{display:block;font-weight:500;font-size:12px;color:var(--sub)}
+.tabs{display:flex;background:var(--bg);border-radius:999px;padding:4px}
+.tabs button{border:0;background:none;padding:7px 14px;border-radius:999px;font-size:14px;color:var(--sub)}
+.tabs button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+main{max-width:960px;margin:auto;padding:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.steps{display:flex;gap:6px;margin:4px 0 16px}.steps span{flex:1;height:4px;border-radius:4px;background:var(--line)}.steps span.on{background:var(--pri)}
+h2{font-size:20px;margin:0 0 4px}h3{font-size:16px;margin:0 0 8px}.muted{color:var(--sub);font-size:14px}
+.grid{display:grid;gap:10px}
+.opt{border:1.5px solid var(--line);border-radius:12px;padding:14px;background:#fff;text-align:left;width:100%}
+.opt.on{border-color:var(--pri);background:var(--pri2)}.opt:disabled{opacity:.45;cursor:not-allowed}
+.opt .t{font-weight:700}.opt .p{float:right;font-weight:700;color:var(--pri)}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.day{min-width:58px;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:8px 4px;text-align:center;font-size:13px}
+.day b{display:block;font-size:18px}.day.on{border-color:var(--pri);background:var(--pri2)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:12px}
+.seat{font-size:12px;font-weight:600}.seat.low{color:var(--warn)}.seat.full{color:var(--bad)}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font-weight:700;font-size:16px;background:var(--pri);color:#fff;margin-top:14px}
+.btn:disabled{background:#c5cbe0}.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.red{background:var(--bad)}.btn.green{background:var(--ok)}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+input[type=text],input[type=tel],input[type=number]{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px}
+.row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;font-size:15px}.row.total{border-top:1px solid var(--line);margin-top:6px;padding-top:10px;font-weight:800}
+.hold{background:#fff7e6;border:1px solid #f5d9a8;color:#7a4a05;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.hold b{font-variant-numeric:tabular-nums}
+.pay{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.note{font-size:13px;color:var(--sub);margin-top:10px}
+.done{text-align:center;padding:8px 0}.done .ic{font-size:44px}
+.kakao{background:#b2c7d9;border-radius:12px;padding:14px;margin-top:14px;text-align:left}
+.bubble{background:#fff;border-radius:4px 14px 14px 14px;padding:12px;font-size:14px;max-width:290px}
+.bubble .hd{background:#fee500;margin:-12px -12px 10px;padding:8px 12px;border-radius:4px 14px 0 0;font-weight:700;font-size:13px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:middle}th{color:var(--sub);font-weight:600;font-size:13px}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700}
+.pill.ok{background:#e7f6ef;color:var(--ok)}.pill.hold{background:#fff3df;color:var(--warn)}.pill.cancel{background:#fde8e6;color:var(--bad)}
+.small{font-size:12px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:#fff}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}.kpi b{display:block;font-size:22px}
+.scroll{overflow-x:auto}
+.booking{max-width:520px;margin:auto}
+.hide{display:none}
+footer{max-width:960px;margin:24px auto;padding:0 16px 32px;font-size:12px;color:var(--sub);text-align:center}
+</style>
+</head>
+<body>
+<div class="bar">🧪 <b>데모 페이지</b> · 가상의 학원과 테스트 결제로 만든 체험용 화면이에요. 실제 결제는 일어나지 않아요.</div>
+<header><div class="hwrap">
+  <div class="logo">봄빛 아트클래스<small>가상의 학원 · VOXEN 데모</small></div>
+  <div class="tabs"><button id="tStudent" class="on">수강생 화면</button><button id="tAdmin">원장님 화면</button></div>
+</div></header>
+
+<main>
+<!-- 수강생 예약 -->
+<section id="student" class="booking">
+  <div class="steps" id="steps"><span></span><span></span><span></span><span></span></div>
+
+  <div id="s1" class="card">
+    <h2>어떤 수업을 들을까요?</h2><p class="muted">수강 방식을 골라 주세요.</p>
+    <div class="grid" id="classList"></div>
+  </div>
+
+  <div id="s2" class="card hide">
+    <h2>날짜와 시간</h2><p class="muted" id="s2sub"></p>
+    <div class="days" id="days"></div>
+    <div class="slots" id="slots"></div>
+    <button class="btn ghost" data-back="1">이전</button>
+  </div>
+
+  <div id="s3" class="card hide">
+    <h2>예약자 정보</h2>
+    <div class="hold" id="holdBox">⏳ 자리를 <b id="holdLeft">5:00</b> 동안 잡아 두었어요. 시간 안에 결제하면 예약이 확정돼요.</div>
+    <label for="nm">이름</label><input id="nm" type="text" placeholder="홍길동" autocomplete="off">
+    <label for="ph">휴대폰 번호</label><input id="ph" type="tel" placeholder="010-0000-0000" autocomplete="off">
+    <div class="card" style="margin:14px 0 0;background:var(--bg)">
+      <div class="row"><span>수업</span><span id="sumClass"></span></div>
+      <div class="row"><span>일시</span><span id="sumWhen"></span></div>
+      <div class="row total"><span>결제 금액</span><span id="sumPrice"></span></div>
+    </div>
+    <h3 style="margin-top:16px">결제 수단</h3>
+    <div class="pay" id="payMethods"></div>
+    <button class="btn" id="payBtn">결제하기</button>
+    <button class="btn ghost" id="cancelHold">취소하고 돌아가기</button>
+    <p class="note">취소·환불: 수업 24시간 전까지 전액 환불, 이후에는 환불되지 않아요.</p>
+  </div>
+
+  <div id="sPay" class="card hide">
+    <h2>테스트 결제창</h2>
+    <p class="muted">실제 결제창 대신, 결과를 직접 골라 결제 뒤에 무엇이 일어나는지 볼 수 있어요.</p>
+    <div class="card" style="background:var(--bg);margin:12px 0"><div class="row"><span id="payWhat"></span><b id="payAmt"></b></div></div>
+    <button class="btn green" id="paySuccess">결제 성공으로 진행</button>
+    <button class="btn red" id="payFail">결제 실패로 진행</button>
+    <button class="btn ghost" id="payClose">결제창 닫기</button>
+  </div>
+
+  <div id="s4" class="card hide">
+    <div class="done"><div class="ic">🎉</div><h2>예약이 확정됐어요</h2><p class="muted" id="doneNo"></p></div>
+    <div class="card" style="background:var(--bg)">
+      <div class="row"><span>수업</span><span id="dClass"></span></div>
+      <div class="row"><span>일시</span><span id="dWhen"></span></div>
+      <div class="row"><span>결제</span><span id="dPay"></span></div>
+    </div>
+    <div class="kakao"><div class="bubble"><div class="hd">알림톡 미리보기</div><div id="talk"></div></div></div>
+    <button class="btn" id="again">다른 수업 예약하기</button>
+  </div>
+</section>
+
+<!-- 원장님 관리 -->
+<section id="admin" class="hide">
+  <div class="kpis">
+    <div class="kpi"><span class="muted">확정 예약</span><b id="kOk">0</b></div>
+    <div class="kpi"><span class="muted">결제 진행 중</span><b id="kHold">0</b></div>
+    <div class="kpi"><span class="muted">결제 합계</span><b id="kSum">0원</b></div>
+  </div>
+  <div class="card">
+    <h3>예약 목록</h3>
+    <div class="scroll"><table><thead><tr><th>예약번호</th><th>수강생</th><th>수업·일시</th><th>금액</th><th>상태</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+    <p class="muted" id="emptyRows">아직 예약이 없어요. '수강생 화면'에서 예약해 보세요.</p>
+  </div>
+  <div class="card">
+    <h3>수업·가격 관리</h3>
+    <p class="muted">여기서 바꾼 가격과 정원은 수강생 화면에 바로 반영돼요.</p>
+    <div class="scroll"><table><thead><tr><th>수업</th><th>방식</th><th>가격(원)</th><th>시간당 정원</th></tr></thead><tbody id="classRows"></tbody></table></div>
+  </div>
+  <div class="card">
+    <h3>동시 예약 시험</h3>
+    <p class="muted">다른 수강생이 같은 시간에 결제 중인 상황을 만들어요. 그 자리는 잠깐 잡혀 있다가, 5분 안에 결제하지 않으면 자동으로 풀려요.</p>
+    <button class="btn ghost" id="simulate">다른 수강생이 결제 중인 상황 만들기</button>
+  </div>
+  <button class="btn ghost" id="reset">데모 데이터 처음으로 되돌리기</button>
+</section>
+</main>
+<footer>이 페이지는 VOXEN이 만든 예약·결제 흐름 데모예요. 학원 이름과 수업은 가상이며, 입력한 정보는 이 브라우저에만 저장돼요.</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+const KEY = 'voxen-academy-demo-v1', HOLD_MS = 5 * 60 * 1000;
+const TIMES = ['10:00', '13:00', '16:00', '19:00'];
+const PAYS = ['카드', '카카오페이', '네이버페이', '토스페이'];
+const DEF = { classes: [
+  { id: 'oneday', name: '원데이 드로잉', type: '원데이', price: 35000, cap: 6, desc: '처음 오시는 분께 추천해요 · 2시간' },
+  { id: 'pack4', name: '수채화 4회권', type: '회차권', price: 120000, cap: 6, desc: '원하는 날 골라서 4번 · 회당 2시간' },
+  { id: 'month', name: '입시 소묘 월 수강', type: '월 수강', price: 280000, cap: 4, desc: '주 2회 · 첫 수업 날짜를 골라요' }
+], bookings: [], seq: 1 };
+const $ = id => document.getElementById(id);
+const won = n => n.toLocaleString('ko-KR') + '원';
+let db = load(), sel = {}, current = null, timer = null;
+
+function load() { try { return JSON.parse(localStorage.getItem(KEY)) || structuredClone(DEF); } catch { return structuredClone(DEF); } }
+function save() { localStorage.setItem(KEY, JSON.stringify(db)); }
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2200); }
+function sweep() { // 5분 지난 '결제 진행 중'은 자리 반납
+  const now = Date.now(); let n = 0;
+  db.bookings.forEach(b => { if (b.status === 'hold' && b.expires < now) { b.status = 'expired'; n++; } });
+  if (n) save(); return n;
+}
+const cls = id => db.classes.find(c => c.id === id);
+function dayList() { const out = [], d = new Date(); d.setHours(0, 0, 0, 0); for (let i = 1; i <= 7; i++) { const x = new Date(d); x.setDate(d.getDate() + i); out.push(x); } return out; }
+const dkey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const dlabel = k => { const d = new Date(k + 'T00:00'); return `${d.getMonth() + 1}/${d.getDate()}(${'일월화수목금토'[d.getDay()]})`; };
+const taken = (c, day, time) => db.bookings.filter(b => b.classId === c && b.day === day && b.time === time && (b.status === 'ok' || b.status === 'hold')).length;
+
+function step(n) {
+  ['s1', 's2', 's3', 'sPay', 's4'].forEach(s => $(s).classList.add('hide'));
+  $(n).classList.remove('hide');
+  const idx = { s1: 1, s2: 2, s3: 3, sPay: 3, s4: 4 }[n];
+  [...$('steps').children].forEach((e, i) => e.classList.toggle('on', i < idx));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderClasses() {
+  $('classList').innerHTML = db.classes.map(c => `<button class="opt" data-c="${c.id}"><span class="p">${won(c.price)}</span><span class="t">${c.name}</span><br><span class="muted">${c.type} · ${c.desc}</span></button>`).join('');
+}
+function renderDays() {
+  const ds = dayList(); if (!sel.day) sel.day = dkey(ds[0]);
+  $('days').innerHTML = ds.map(d => { const k = dkey(d); return `<button class="day ${k === sel.day ? 'on' : ''}" data-d="${k}">${'일월화수목금토'[d.getDay()]}<b>${d.getDate()}</b></button>`; }).join('');
+  renderSlots();
+}
+function renderSlots() {
+  sweep(); const c = cls(sel.classId);
+  $('slots').innerHTML = TIMES.map(t => {
+    const left = c.cap - taken(c.id, sel.day, t);
+    const s = left <= 0 ? '<span class="seat full">마감</span>' : left <= 2 ? `<span class="seat low">${left}자리 남음</span>` : `<span class="seat">${left}자리 남음</span>`;
+    return `<button class="opt" data-t="${t}" ${left <= 0 ? 'disabled' : ''}><span class="t">${t}</span><br>${s}</button>`;
+  }).join('');
+}
+
+function startHold() {
+  sweep(); const c = cls(sel.classId);
+  if (taken(c.id, sel.day, sel.time) >= c.cap) { toast('방금 마감됐어요. 다른 시간을 골라 주세요.'); renderSlots(); return; }
+  current = { no: 'BB' + String(db.seq++).padStart(4, '0'), classId: c.id, day: sel.day, time: sel.time, price: c.price, status: 'hold', name: '', phone: '', pay: '', expires: Date.now() + HOLD_MS, created: Date.now() };
+  db.bookings.push(current); save();
+  $('sumClass').textContent = c.name; $('sumWhen').textContent = `${dlabel(sel.day)} ${sel.time}`; $('sumPrice').textContent = won(c.price);
+  sel.pay = PAYS[0]; renderPays(); step('s3'); tick(); clearInterval(timer); timer = setInterval(tick, 1000);
+}
+function tick() {
+  if (!current) return;
+  const ms = current.expires - Date.now();
+  if (ms <= 0) { releaseHold('결제 시간이 지나 잡아 둔 자리를 풀었어요.'); return; }
+  $('holdLeft').textContent = `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
+}
+function releaseHold(msg) {
+  clearInterval(timer);
+  if (current && current.status === 'hold') { current.status = 'expired'; save(); }
+  current = null; toast(msg); renderSlots(); step('s2');
+}
+function renderPays() { $('payMethods').innerHTML = PAYS.map(p => `<button class="opt ${p === sel.pay ? 'on' : ''}" data-p="${p}" style="text-align:center"><span class="t">${p}</span></button>`).join(''); }
+
+// 이벤트
+$('classList').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; sel = { classId: b.dataset.c }; const c = cls(sel.classId); $('s2sub').textContent = `${c.name} · ${won(c.price)}`; renderDays(); step('s2'); };
+$('days').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; sel.day = b.dataset.d; renderDays(); };
+$('slots').onclick = e => { const b = e.target.closest('[data-t]'); if (!b || b.disabled) return; sel.time = b.dataset.t; startHold(); };
+document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => step('s' + b.dataset.back));
+$('payMethods').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; sel.pay = b.dataset.p; renderPays(); };
+$('cancelHold').onclick = () => releaseHold('예약을 취소하고 자리를 풀었어요.');
+$('payBtn').onclick = () => {
+  const nm = $('nm').value.trim(), ph = $('ph').value.trim();
+  if (!nm) { toast('이름을 입력해 주세요.'); return; }
+  if (!/^01[0-9]-?\d{3,4}-?\d{4}$/.test(ph)) { toast('휴대폰 번호를 확인해 주세요.'); return; }
+  current.name = nm; current.phone = ph; current.pay = sel.pay; save();
+  $('payWhat').textContent = `${cls(current.classId).name} · ${sel.pay}`; $('payAmt').textContent = won(current.price);
+  step('sPay');
+};
+$('payClose').onclick = () => { toast('결제창을 닫았어요. 남은 시간 안에 다시 결제할 수 있어요.'); step('s3'); };
+$('payFail').onclick = () => { toast('결제가 실패했어요. 자리는 남은 시간 동안 그대로 잡혀 있어요.'); step('s3'); };
+$('paySuccess').onclick = () => {
+  if (!current || current.status !== 'hold' || current.expires < Date.now()) { releaseHold('결제 시간이 지났어요. 다시 골라 주세요.'); return; }
+  clearInterval(timer); current.status = 'ok'; current.paidAt = Date.now(); save();
+  const c = cls(current.classId), when = `${dlabel(current.day)} ${current.time}`;
+  $('doneNo').textContent = `예약번호 ${current.no}`; $('dClass').textContent = c.name; $('dWhen').textContent = when; $('dPay').textContent = `${current.pay} ${won(current.price)}`;
+  $('talk').innerHTML = `[봄빛 아트클래스] ${current.name}님, 예약이 확정됐어요.<br><br>▶ 수업: ${c.name}<br>▶ 일시: ${when}<br>▶ 결제: ${won(current.price)}<br><br>수업 24시간 전까지 취소하면 전액 환불돼요.`;
+  current = null; step('s4');
+};
+$('again').onclick = () => { sel = {}; $('nm').value = ''; $('ph').value = ''; renderClasses(); step('s1'); };
+
+// 원장님 화면
+function renderAdmin() {
+  sweep();
+  const live = db.bookings.filter(b => b.status !== 'expired').sort((a, b) => b.created - a.created);
+  $('kOk').textContent = live.filter(b => b.status === 'ok').length;
+  $('kHold').textContent = live.filter(b => b.status === 'hold').length;
+  $('kSum').textContent = won(live.filter(b => b.status === 'ok').reduce((s, b) => s + b.price, 0));
+  const st = { ok: '<span class="pill ok">확정</span>', hold: '<span class="pill hold">결제 중</span>', cancel: '<span class="pill cancel">환불</span>' };
+  $('rows').innerHTML = live.map(b => `<tr><td>${b.no}</td><td>${b.name || '(입력 전)'}<br><span class="muted">${b.phone}</span></td><td>${cls(b.classId)?.name || ''}<br><span class="muted">${dlabel(b.day)} ${b.time}</span></td><td>${won(b.price)}</td><td>${st[b.status]}</td><td>${b.status === 'ok' ? `<button class="small" data-refund="${b.no}">취소·환불</button>` : ''}</td></tr>`).join('');
+  $('emptyRows').classList.toggle('hide', live.length > 0);
+  $('classRows').innerHTML = db.classes.map(c => `<tr><td>${c.name}</td><td>${c.type}</td><td><input type="number" step="1000" min="0" value="${c.price}" data-price="${c.id}"></td><td><input type="number" min="1" max="20" value="${c.cap}" data-cap="${c.id}"></td></tr>`).join('');
+}
+$('rows').onclick = e => { const b = e.target.closest('[data-refund]'); if (!b) return; const r = db.bookings.find(x => x.no === b.dataset.refund); r.status = 'cancel'; save(); renderAdmin(); toast(`${r.no} 예약을 취소하고 환불 처리했어요.`); };
+$('classRows').onchange = e => {
+  const i = e.target; const c = cls(i.dataset.price || i.dataset.cap); const v = Math.max(0, parseInt(i.value, 10) || 0);
+  if (i.dataset.price) c.price = v; else c.cap = Math.max(1, v);
+  save(); renderClasses(); toast('저장했어요. 수강생 화면에 바로 반영돼요.');
+};
+$('simulate').onclick = () => {
+  const c = db.classes[0], day = dkey(dayList()[0]), time = TIMES[3];
+  db.bookings.push({ no: 'BB' + String(db.seq++).padStart(4, '0'), classId: c.id, day, time, price: c.price, status: 'hold', name: '다른 수강생', phone: '010-****-1234', pay: '카드', expires: Date.now() + HOLD_MS, created: Date.now() });
+  save(); renderAdmin(); toast(`${c.name} ${dlabel(day)} ${time} 한 자리가 '결제 중'으로 잡혔어요.`);
+};
+$('reset').onclick = () => { db = structuredClone(DEF); save(); renderAdmin(); renderClasses(); toast('처음 상태로 되돌렸어요.'); };
+
+function tab(which) {
+  $('tStudent').classList.toggle('on', which === 'student'); $('tAdmin').classList.toggle('on', which === 'admin');
+  $('student').classList.toggle('hide', which !== 'student'); $('admin').classList.toggle('hide', which !== 'admin');
+  if (which === 'admin') renderAdmin(); else if (sel.classId && !$('s2').classList.contains('hide')) renderSlots();
+}
+$('tStudent').onclick = () => tab('student'); $('tAdmin').onclick = () => tab('admin');
+setInterval(() => { if (sweep() && !$('admin').classList.contains('hide')) renderAdmin(); }, 5000);
+
+renderClasses(); step('s1');
+})();
+</script>
+</body>
+</html>
