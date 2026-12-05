@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>학원 예약·결제 데모 | VOXEN</title>
+<title>봄빛 아트클래스 | 수업 예약</title>
 <style>
 :root{--ink:#1d2433;--sub:#667085;--line:#e4e7ec;--bg:#f6f7f9;--pri:#3b5bdb;--pri2:#edf1ff;--ok:#12805c;--bad:#c0362c;--warn:#b25e09;--r:14px}
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
@@ -57,9 +57,8 @@ footer{max-width:960px;margin:24px auto;padding:0 16px 32px;font-size:12px;color
 </style>
 </head>
 <body>
-<div class="bar">🧪 <b>데모 페이지</b> · 가상의 학원과 테스트 결제로 만든 체험용 화면이에요. 실제 결제는 일어나지 않아요.</div>
 <header><div class="hwrap">
-  <div class="logo">봄빛 아트클래스<small>가상의 학원 · VOXEN 데모</small></div>
+  <div class="logo">봄빛 아트클래스<small>수업 예약</small></div>
   <div class="tabs"><button id="tStudent" class="on">수강생 화면</button><button id="tAdmin">원장님 화면</button></div>
 </div></header>
 
@@ -98,8 +97,8 @@ footer{max-width:960px;margin:24px auto;padding:0 16px 32px;font-size:12px;color
   </div>
 
   <div id="sPay" class="card hide">
-    <h2>테스트 결제창</h2>
-    <p class="muted">실제 결제창 대신, 결과를 직접 골라 결제 뒤에 무엇이 일어나는지 볼 수 있어요.</p>
+    <h2>결제 확인</h2>
+    <p class="muted">결제 결과에 따라 예약이 어떻게 처리되는지 볼 수 있어요.</p>
     <div class="card" style="background:var(--bg);margin:12px 0"><div class="row"><span id="payWhat"></span><b id="payAmt"></b></div></div>
     <button class="btn green" id="paySuccess">결제 성공으로 진행</button>
     <button class="btn red" id="payFail">결제 실패로 진행</button>
@@ -140,10 +139,10 @@ footer{max-width:960px;margin:24px auto;padding:0 16px 32px;font-size:12px;color
     <p class="muted">다른 수강생이 같은 시간에 결제 중인 상황을 만들어요. 그 자리는 잠깐 잡혀 있다가, 5분 안에 결제하지 않으면 자동으로 풀려요.</p>
     <button class="btn ghost" id="simulate">다른 수강생이 결제 중인 상황 만들기</button>
   </div>
-  <button class="btn ghost" id="reset">데모 데이터 처음으로 되돌리기</button>
+  <button class="btn ghost" id="reset">처음 상태로 되돌리기</button>
 </section>
 </main>
-<footer>이 페이지는 VOXEN이 만든 예약·결제 흐름 데모예요. 학원 이름과 수업은 가상이며, 입력한 정보는 이 브라우저에만 저장돼요.</footer>
+<footer>© 봄빛 아트클래스</footer>
 <div class="toast" id="toast"></div>
 
 <script>
